@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+:root,
+[data-mood="dreamy"] {
+  --echo-bg: #fcf9fe;
+  --echo-bg-subtle: #f5effa;
+  --echo-surface: rgba(255, 255, 255, 0.86);
+  --echo-surface-alt: rgba(248, 242, 252, 0.84);
+  --echo-surface-hover: #f2eaf8;
+  --echo-border: rgba(145, 118, 168, 0.22);
+  --echo-border-strong: rgba(145, 118, 168, 0.38);
+
+  --echo-text: #272033;
+  --echo-text-secondary: #584e68;
+  --echo-text-muted: #7c718f;
+
+  --echo-accent-1: #cdb4db;
+  --echo-accent-2: #ffc8dd;
+  --echo-accent-3: #ffafcc;
+  --echo-accent-4: #bde0fe;
+  --echo-accent-5: #a2d2ff;
+
+  --echo-primary: #cdb4db;
+  --echo-primary-ink: #272033;
+  --echo-primary-hover: #c1a3d3;
+  --echo-secondary: #bde0fe;
+  --echo-secondary-ink: #1e2d42;
+
+  --echo-pill-bg: rgba(205, 180, 219, 0.24);
+  --echo-pill-text: #3a2d4d;
+  --echo-shadow: 0 10px 30px -12px rgba(90, 68, 115, 0.12);
+  --echo-shadow-soft: 0 4px 16px -6px rgba(90, 68, 115, 0.08);
+  --echo-ring: rgba(162, 210, 255, 0.75);
+}
+
+[data-mood="mystical"] {
+  --echo-bg: #012a4a;
+  --echo-bg-subtle: #013257;
+  --echo-surface: rgba(1, 58, 99, 0.86);
+  --echo-surface-alt: rgba(1, 73, 124, 0.78);
+  --echo-surface-hover: #014f86;
+  --echo-border: rgba(137, 194, 217, 0.2);
+  --echo-border-strong: rgba(169, 214, 229, 0.38);
+
+  --echo-text: #eff8fc;
+  --echo-text-secondary: #a9d6e5;
+  --echo-text-muted: #89c2d9;
+
+  --echo-accent-1: #2a6f97;
+  --echo-accent-2: #2c7da0;
+  --echo-accent-3: #468faf;
+  --echo-accent-4: #61a5c2;
+  --echo-accent-5: #a9d6e5;
+
+  --echo-primary: #468faf;
+  --echo-primary-ink: #f4fbfe;
+  --echo-primary-hover: #61a5c2;
+  --echo-secondary: #2a6f97;
+  --echo-secondary-ink: #eff8fc;
+
+  --echo-pill-bg: rgba(70, 143, 175, 0.26);
+  --echo-pill-text: #a9d6e5;
+  --echo-shadow: 0 14px 36px -14px rgba(1, 16, 30, 0.55);
+  --echo-shadow-soft: 0 6px 20px -8px rgba(1, 16, 30, 0.4);
+  --echo-ring: rgba(169, 214, 229, 0.65);
+}
+
+@layer base {
+  html {
+    font-size: 17.5px;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--echo-bg);
+    color: var(--echo-text);
+    scroll-behavior: smooth;
+    transition: background-color 420ms ease, color 420ms ease;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--echo-bg);
+    color: var(--echo-text);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 420ms ease, color 420ms ease;
+  }
+
+  h1,
+  h2,
+  .font-serif-display {
+    font-family: 'Instrument Serif', Georgia, Cambria, 'Times New Roman', serif;
+    letter-spacing: -0.01em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--echo-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Gentle organic ambient motion */
+@keyframes echoFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(10px, -14px, 0) scale(1.03);
+  }
+}
+
+@keyframes echoFloatAlt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-12px, 12px, 0) scale(0.97);
+  }
+}
+
+@keyframes echoPulseSoft {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes echoDrift {
+  0% {
+    transform: translateX(-6%);
+  }
+  50% {
+    transform: translateX(6%);
+  }
+  100% {
+    transform: translateX(-6%);
+  }
+}
+
+.animate-echo-float {
+  animation: echoFloatSlow 12s ease-in-out infinite;
+}
+
+.animate-echo-float-alt {
+  animation: echoFloatAlt 15s ease-in-out infinite;
+}
+
+.animate-echo-pulse {
+  animation: echoPulseSoft 7s ease-in-out infinite;
+}
+
+.animate-echo-drift {
+  animation: echoDrift 18s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-echo-float,
+  .animate-echo-float-alt,
+  .animate-echo-pulse,
+  .animate-echo-drift {
+    animation: none !important;
+  }
+}
+
+[data-reduced-motion="true"] .animate-echo-float,
+[data-reduced-motion="true"] .animate-echo-float-alt,
+[data-reduced-motion="true"] .animate-echo-pulse,
+[data-reduced-motion="true"] .animate-echo-drift {
+  animation: none !important;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--echo-border-strong);
+  border-radius: 9999px;
+}
