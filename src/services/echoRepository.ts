@@ -17,6 +17,16 @@ import type {
 const STORAGE_KEY = 'echo.workspace.data.v2';
 
 export function createEmptyWorkspaceData(profile?: Partial<EchoUserProfile>): EchoWorkspaceData {
+  let savedMood: 'dreamy' | 'mystical' = 'dreamy';
+  let savedReducedMotion = false;
+  try {
+    const m = localStorage.getItem('echo.mood.palette.v1');
+    if (m === 'dreamy' || m === 'mystical') savedMood = m;
+    savedReducedMotion = localStorage.getItem('echo.reduced.motion.v1') === 'true';
+  } catch {
+    // ignore
+  }
+
   return {
     profile: {
       id: profile?.id ?? 'echo-user',
@@ -30,8 +40,8 @@ export function createEmptyWorkspaceData(profile?: Partial<EchoUserProfile>): Ec
       createdAt: profile?.createdAt ?? new Date().toISOString(),
     },
     preferences: {
-      mood: 'dreamy',
-      reducedMotion: false,
+      mood: savedMood,
+      reducedMotion: savedReducedMotion,
       showOptionalPrompts: true,
       ai: {
         enabled: false,

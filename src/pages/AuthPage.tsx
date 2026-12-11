@@ -25,6 +25,8 @@ export function AuthPage() {
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const {
+    user,
+    loading: authLoading,
     signIn,
     signInWithGoogle,
     signUp,
@@ -37,9 +39,21 @@ export function AuthPage() {
   const strength = useMemo(() => evaluatePasswordStrength(password), [password]);
 
   useEffect(() => {
+    if (!authLoading && user) {
+      navigate('/app', { replace: true });
+    }
+  }, [authLoading, user, navigate]);
+
+  useEffect(() => {
     const paramMode = searchParams.get('mode') as AuthMode | null;
     if (paramMode && ['login', 'signup', 'recovery'].includes(paramMode)) {
       setMode(paramMode);
+    }
+    const errDesc =
+      searchParams.get('error_description') ||
+      new URLSearchParams(window.location.hash.replace(/^#/, '')).get('error_description');
+    if (errDesc) {
+      setFeedback(errDesc);
     }
   }, [searchParams]);
 
@@ -65,7 +79,11 @@ export function AuthPage() {
       const res = await signIn(email, password);
       setSubmitting(false);
       setFeedback(res.message);
-      if (res.ok) navigate('/app');
+      if (res.requiresConfirmation) {
+        setPendingConfirmationEmail(email);
+      } else if (res.ok) {
+        navigate('/app');
+      }
       return;
     }
 

@@ -74,7 +74,14 @@ export const authService = {
     if (supabase) {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) {
-        return { ok: false, message: error.message };
+        const needsConfirm = error.message.toLowerCase().includes('email not confirmed');
+        return {
+          ok: false,
+          requiresConfirmation: needsConfirm,
+          message: needsConfirm
+            ? 'Please confirm your email address before signing in. You can resend the verification email below.'
+            : error.message,
+        };
       }
       return {
         ok: true,
@@ -137,6 +144,12 @@ export const authService = {
       }
       if (!data.user) {
         return { ok: false, message: 'Could not complete sign up. Please try again.' };
+      }
+      if (Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+        return {
+          ok: false,
+          message: 'An account with this email already exists. Try signing in or recovering your password.',
+        };
       }
       const needsConfirm = !data.session;
       return {

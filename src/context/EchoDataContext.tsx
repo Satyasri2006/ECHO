@@ -55,11 +55,18 @@ export function EchoDataProvider({ children }: { children: React.ReactNode }) {
   const { mood, setMood, reducedMotion, setReducedMotion } = useMood();
   const hydratedRef = useRef(false);
 
-  const userId = user?.id ?? 'echo-user';
+  const userId = user?.id ?? null;
 
   useEffect(() => {
     let active = true;
     hydratedRef.current = false;
+
+    if (!userId) {
+      setData(createEmptyWorkspaceData());
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     repository
       .load(user)
@@ -80,14 +87,16 @@ export function EchoDataProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, [repository, user, setMood, setReducedMotion]);
+  }, [repository, user, userId, setMood, setReducedMotion]);
 
   useEffect(() => {
-    if (!data || !hydratedRef.current) return;
+    if (!data || !hydratedRef.current || !userId) return;
     if (data.preferences.mood !== mood || data.preferences.reducedMotion !== reducedMotion) {
       const nextPrefs: UserPreferences = { ...data.preferences, mood, reducedMotion };
       setData((prev) => (prev ? { ...prev, preferences: nextPrefs } : prev));
-      void repository.savePreferences(userId, nextPrefs);
+      void repository.savePreferences(userId, nextPrefs).catch(() => {
+        // Keep UI responsive if remote preferences table is not yet provisioned
+      });
     }
   }, [mood, reducedMotion, data, repository, userId]);
 
@@ -96,31 +105,31 @@ export function EchoDataProvider({ children }: { children: React.ReactNode }) {
     loading,
     storageMode: repository.storageMode,
     addState: async (entry) => {
-      const created = await repository.addState(userId, entry);
+      const created = await repository.addState(userId ?? 'echo-user', entry);
       setData((prev) => (prev ? { ...prev, states: [created, ...prev.states] } : prev));
     },
     addWeather: async (entry) => {
-      const created = await repository.addWeather(userId, entry);
+      const created = await repository.addWeather(userId ?? 'echo-user', entry);
       setData((prev) => (prev ? { ...prev, weather: [created, ...prev.weather] } : prev));
     },
     addReflection: async (entry) => {
-      const created = await repository.addReflection(userId, entry);
+      const created = await repository.addReflection(userId ?? 'echo-user', entry);
       setData((prev) => (prev ? { ...prev, reflections: [created, ...prev.reflections] } : prev));
     },
     deleteReflection: async (id) => {
-      await repository.deleteReflection(userId, id);
+      await repository.deleteReflection(userId ?? 'echo-user', id);
       setData((prev) =>
         prev ? { ...prev, reflections: prev.reflections.filter((r) => r.id !== id) } : prev,
       );
     },
     addUncertainty: async (entry) => {
-      const created = await repository.addUncertainty(userId, entry);
+      const created = await repository.addUncertainty(userId ?? 'echo-user', entry);
       setData((prev) =>
         prev ? { ...prev, uncertainties: [created, ...prev.uncertainties] } : prev,
       );
     },
     updateUncertainty: async (id, patch) => {
-      await repository.updateUncertainty(userId, id, patch);
+      await repository.updateUncertainty(userId ?? 'echo-user', id, patch);
       setData((prev) =>
         prev
           ? {
@@ -131,27 +140,27 @@ export function EchoDataProvider({ children }: { children: React.ReactNode }) {
       );
     },
     addVoiceNote: async (entry) => {
-      const created = await repository.addVoiceNote(userId, entry);
+      const created = await repository.addVoiceNote(userId ?? 'echo-user', entry);
       setData((prev) => (prev ? { ...prev, voiceNotes: [created, ...prev.voiceNotes] } : prev));
     },
     addPattern: async (entry) => {
-      const created = await repository.addPattern(userId, entry);
+      const created = await repository.addPattern(userId ?? 'echo-user', entry);
       setData((prev) => (prev ? { ...prev, patterns: [created, ...prev.patterns] } : prev));
     },
     deletePattern: async (id) => {
-      await repository.deletePattern(userId, id);
+      await repository.deletePattern(userId ?? 'echo-user', id);
       setData((prev) =>
         prev ? { ...prev, patterns: prev.patterns.filter((p) => p.id !== id) } : prev,
       );
     },
     addExpectation: async (entry) => {
-      const created = await repository.addExpectation(userId, entry);
+      const created = await repository.addExpectation(userId ?? 'echo-user', entry);
       setData((prev) =>
         prev ? { ...prev, expectations: [created, ...prev.expectations] } : prev,
       );
     },
     updateExpectation: async (id, patch) => {
-      await repository.updateExpectation(userId, id, patch);
+      await repository.updateExpectation(userId ?? 'echo-user', id, patch);
       setData((prev) =>
         prev
           ? {
@@ -162,13 +171,17 @@ export function EchoDataProvider({ children }: { children: React.ReactNode }) {
       );
     },
     addTinyChange: async (entry) => {
-      const created = await repository.addTinyChange(userId, entry);
+      const created = await repository.addTinyChange(userId ?? 'echo-user', entry);
       setData((prev) =>
         prev ? { ...prev, tinyChanges: [created, ...prev.tinyChanges] } : prev,
       );
     },
     addTinyChangeCheckIn: async (experimentId, checkIn) => {
-      const created = await repository.addTinyChangeCheckIn(userId, experimentId, checkIn);
+      const created = await repository.addTinyChangeCheckIn(
+        userId ?? 'echo-user',
+        experimentId,
+        checkIn,
+      );
       setData((prev) =>
         prev
           ? {
@@ -181,11 +194,11 @@ export function EchoDataProvider({ children }: { children: React.ReactNode }) {
       );
     },
     addCapsule: async (entry) => {
-      const created = await repository.addCapsule(userId, entry);
+      const created = await repository.addCapsule(userId ?? 'echo-user', entry);
       setData((prev) => (prev ? { ...prev, capsules: [created, ...prev.capsules] } : prev));
     },
     openCapsule: async (id, reflectionAfterOpening) => {
-      await repository.openCapsule(userId, id, reflectionAfterOpening);
+      await repository.openCapsule(userId ?? 'echo-user', id, reflectionAfterOpening);
       setData((prev) =>
         prev
           ? {
@@ -207,7 +220,7 @@ export function EchoDataProvider({ children }: { children: React.ReactNode }) {
       );
     },
     updateProfile: async (patch) => {
-      await repository.saveProfile(userId, patch);
+      await repository.saveProfile(userId ?? 'echo-user', patch);
       setData((prev) => (prev ? { ...prev, profile: { ...prev.profile, ...patch } } : prev));
     },
     updatePreferences: async (patch) => {
@@ -217,12 +230,12 @@ export function EchoDataProvider({ children }: { children: React.ReactNode }) {
         ...patch,
         ai: patch.ai ? { ...data.preferences.ai, ...patch.ai } : data.preferences.ai,
       };
-      await repository.savePreferences(userId, nextPrefs);
+      await repository.savePreferences(userId ?? 'echo-user', nextPrefs);
       setData((prev) => (prev ? { ...prev, preferences: nextPrefs } : prev));
     },
     exportWorkspaceJson: () => JSON.stringify(data, null, 2),
     clearAllEntries: async () => {
-      await repository.clearAllUserEntries(userId);
+      await repository.clearAllUserEntries(userId ?? 'echo-user');
       setData((prev) =>
         prev
           ? {

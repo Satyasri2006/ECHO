@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { MoodPalette } from '@/types/echo';
 
 interface MoodContextValue {
@@ -53,9 +53,12 @@ export function MoodProvider({ children }: { children: React.ReactNode }) {
     }
   }, [reducedMotion]);
 
-  const setMood = (next: MoodPalette) => setMoodState(next);
-  const toggleMood = () => setMoodState((prev) => (prev === 'dreamy' ? 'mystical' : 'dreamy'));
-  const setReducedMotion = (val: boolean) => setReducedMotionState(val);
+  const setMood = useCallback((next: MoodPalette) => setMoodState(next), []);
+  const toggleMood = useCallback(
+    () => setMoodState((prev) => (prev === 'dreamy' ? 'mystical' : 'dreamy')),
+    [],
+  );
+  const setReducedMotion = useCallback((val: boolean) => setReducedMotionState(val), []);
 
   return (
     <MoodContext.Provider value={{ mood, setMood, toggleMood, reducedMotion, setReducedMotion }}>

@@ -1,23 +1,21 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-/**
- * Supabase client boundary.
- * Only uses public anonymous environment variables (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY).
- * Never store service_role keys or OpenAI API keys in frontend code.
- *
- * When environment variables are not provided, ECHO runs cleanly in local prototype mode
- * so every UI flow can be explored without backend setup.
- */
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim();
+const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim();
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+const supabaseUrl = rawUrl?.replace(/^["']|["']$/g, '');
+const supabaseAnonKey = rawAnonKey?.replace(/^["']|["']$/g, '');
+
+export const isSupabaseConfigured = Boolean(
+  supabaseUrl && supabaseAnonKey && /^https?:\/\//i.test(supabaseUrl),
+);
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl!, supabaseAnonKey!, {
       auth: {
         persistSession: true,
         autoRefreshToken: true,
+        detectSessionInUrl: true,
       },
     })
   : null;
